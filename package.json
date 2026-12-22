@@ -1,0 +1,40 @@
+{
+  "name": "war-world-conflict",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "workspaces": [
+    "shared",
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev": "npm run build -w @war/shared && concurrently -k -n shared,server,client \"npm run dev -w @war/shared\" \"npm run dev -w @war/server\" \"npm run dev -w @war/client\"",
+    "build": "npm run build:server && npm run build -w @war/client",
+    "build:server": "npm run build -w @war/shared && npm run build -w @war/server",
+    "build:client": "npm run build -w @war/shared && npm run build -w @war/client",
+    "start": "npm run start -w @war/server",
+    "preview": "concurrently -k -n server,client \"npm start\" \"npm run preview -w @war/client\"",
+    "generate": "npm run generate -w @war/server",
+    "db:deploy": "npm run db:deploy -w @war/server",
+    "pretypecheck": "npm run generate",
+    "typecheck": "tsc -b shared server client && tsc -p tsconfig.test.json",
+    "pretest": "npm run generate",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "verify": "npm run build && npm run typecheck && npm test && npm run test:e2e"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^24.19.5",
+    "concurrently": "^10.1.0",
+    "socket.io-client": "^4.8.4",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

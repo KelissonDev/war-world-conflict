@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": { "noEmit": true, "types": ["node"], "rootDir": "." },
+  "include": ["shared/test", "server/test", "e2e", "vitest.config.ts", "playwright.config.ts"]
+}

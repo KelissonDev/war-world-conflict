@@ -1,0 +1,36 @@
+# Dependências e compilação
+node_modules/
+dist/
+*.tsbuildinfo
+.vercel/
+
+# Segredos
+.env
+.env.*
+!.env.example
+
+# Cliente Prisma gerado (npm run generate). As migrações em server/prisma/migrations são versionadas.
+server/src/generated/
+
+# PostgreSQL embutido (PGlite). Por omissão fica fora do repositório, em ~/.war-world-conflict;
+# estas pastas são para quem apontar LOCAL_DB_DIR para aqui.
+.pglite/
+pglite-data/
+pgdata/
+.war-world-conflict/
+
+# Testes
+coverage/
+.vitest/
+.e2e/
+test-results/
+playwright-report/
+
+# Sistema e editores
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+.claude/settings.local.json

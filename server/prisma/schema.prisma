@@ -1,0 +1,109 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum RoomMode {
+  MULTIPLAYER
+  SINGLE
+}
+
+enum RoomStatus {
+  LOBBY
+  PLAYING
+  FINISHED
+}
+
+enum MemberKind {
+  HUMAN
+  BOT
+}
+
+model Room {
+  id             String     @id @db.Uuid
+  /// Código de convite, sem separador. Nulo em Single Player, onde ninguém pode entrar.
+  code           String?    @unique
+  /// `sessão:actionId` de quem criou: repetir o pedido devolve a mesma sala.
+  creationKey    String     @unique
+  mode           RoomMode
+  status         RoomStatus
+  hostPlayerId   String     @db.Uuid
+  speed          String
+  paused         Boolean    @default(false)
+  /// Sessões expulsas, impedidas de voltar a entrar.
+  kickedSessions String[]
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+  members        RoomMember[]
+  messages       ChatMessage[]
+  game           Game?
+
+  @@index([status, updatedAt])
+}
+
+model RoomMember {
+  playerId    String     @id @db.Uuid
+  roomId      String     @db.Uuid
+  room        Room       @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  kind        MemberKind
+  /// SHA-256 do token do browser; o token nunca é guardado. Nulo para bots.
+  sessionId   String?
+  seat        Int
+  nickname    String
+  color       String
+  ready       Boolean    @default(false)
+  difficulty  String?
+  personality String?
+
+  @@unique([roomId, sessionId])
+  @@unique([roomId, color])
+  @@index([sessionId])
+}
+
+model Game {
+  roomId    String   @id @db.Uuid
+  room      Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  /// Incrementa a cada ação. Impede que dois processos gravem por cima um do outro.
+  version   Int
+  /// Estado completo, incluindo segredos: nunca expor diretamente a clientes.
+  state     Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  actions   GameAction[]
+}
+
+model GameAction {
+  roomId    String   @db.Uuid
+  game      Game     @relation(fields: [roomId], references: [roomId], onDelete: Cascade)
+  /// Versão do jogo produzida por esta ação.
+  version   Int
+  playerId  String   @db.Uuid
+  /// Gerado pelo cliente: a mesma ação reenviada não é aplicada duas vezes.
+  actionId  String   @db.Uuid
+  action    Json
+  /// Acontecimentos públicos produzidos: alimentam o histórico de quem entra ou volta.
+  events    Json     @default("[]")
+  createdAt DateTime @default(now())
+
+  @@id([roomId, version])
+  @@unique([roomId, playerId, actionId])
+}
+
+model ChatMessage {
+  /// Gerado pelo cliente: a mesma mensagem reenviada não é gravada duas vezes.
+  id        String   @id @db.Uuid
+  roomId    String   @db.Uuid
+  room      Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  playerId  String   @db.Uuid
+  /// Cópia do apelido e da cor: o autor pode mudar ou sair da sala.
+  nickname  String
+  color     String
+  text      String
+  createdAt DateTime @default(now())
+
+  @@index([roomId, createdAt])
+}

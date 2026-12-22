@@ -1,0 +1,2 @@
+# LF em todo o lado: o Prisma valida as migrações por checksum, e CRLF alterá-lo-ia.
+* text=auto eol=lf

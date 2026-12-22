@@ -1,0 +1,142 @@
+@import 'tailwindcss';
+@import '@fontsource/league-gothic/latin-400.css';
+@import '@fontsource-variable/libre-franklin/wght.css';
+
+/* Só existem as cores da identidade; ver também PALETTE em map/theme.ts. */
+@theme {
+  --color-*: initial;
+  --color-oliva: #596447;
+  --color-oliva-escuro: #343d31;
+  --color-caqui: #c7b58d;
+  --color-pergaminho: #d9c9a5;
+  --color-couro: #493a2c;
+  --color-carvao: #252927;
+  --color-aco: #536d85;
+  --color-tijolo: #8c3937;
+  --color-latao: #b69a61;
+
+  --font-sans: 'Libre Franklin Variable', 'Franklin Gothic Medium', Arial, sans-serif;
+  --font-display: 'League Gothic', 'Franklin Gothic Demi Cond', Impact, sans-serif;
+}
+
+:root {
+  color-scheme: dark;
+}
+[data-text='grande'] {
+  font-size: 115%;
+}
+[data-text='muito_grande'] {
+  font-size: 130%;
+}
+/* Opção de acessibilidade: sai da paleta de propósito. */
+[data-contrast='alto'] {
+  --color-oliva: #c9d3b0;
+  --color-oliva-escuro: #101410;
+  --color-caqui: #ffffff;
+  --color-pergaminho: #ffffff;
+  --color-couro: #000000;
+  --color-carvao: #000000;
+  --color-aco: #1d2f40;
+  --color-latao: #ffd75e;
+}
+
+@layer base {
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    line-height: 1.05;
+    letter-spacing: 0.01em;
+  }
+  h1:focus {
+    outline: none;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-latao);
+    outline-offset: 2px;
+  }
+}
+
+/* Papel usa fundo claro: o contorno de foco tem de ser escuro. */
+.papel {
+  background: var(--color-pergaminho);
+  color: var(--color-couro);
+  color-scheme: light;
+}
+.papel :focus-visible {
+  outline-color: var(--color-tijolo);
+}
+
+@keyframes surgir {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes salto {
+  40% {
+    transform: scale(1.45);
+  }
+}
+@keyframes clarao {
+  from {
+    opacity: 0.9;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes marcha {
+  from {
+    stroke-dashoffset: 64;
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+@keyframes rolar {
+  from {
+    transform: translateY(-1.5rem) rotate(-300deg);
+    opacity: 0;
+  }
+}
+@keyframes entrar {
+  from {
+    transform: translateY(1rem);
+    opacity: 0;
+  }
+}
+.anim-pop {
+  animation: salto 350ms ease-out;
+}
+.anim-flash {
+  animation: clarao 900ms ease-out forwards;
+}
+.anim-march {
+  animation: marcha 900ms linear forwards;
+}
+.anim-roll {
+  animation: rolar 450ms cubic-bezier(0.2, 0.8, 0.3, 1.1) backwards;
+}
+.anim-enter {
+  animation: entrar 300ms ease-out;
+}
+
+/* Reduzida: sem deslocamentos nem rotações, só transições de opacidade. */
+[data-motion='reduzida'] :is(.anim-pop, .anim-roll, .anim-enter) {
+  animation: surgir 250ms;
+}
+[data-motion='reduzida'] .anim-march {
+  animation: clarao 900ms forwards;
+}
+[data-motion='desligada'] * {
+  animation: none !important;
+  transition: none !important;
+}
+/* Sem animação, as marcas passageiras ficariam no ecrã. */
+[data-motion='desligada'] .anim-flash {
+  opacity: 0;
+}

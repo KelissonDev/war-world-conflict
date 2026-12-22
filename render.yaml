@@ -1,0 +1,27 @@
+# Blueprint do Render para o servidor. Instruções em docs/DEPLOYMENT.md.
+services:
+  - type: web
+    name: war-world-conflict
+    runtime: node
+    plan: free
+    # As salas ativas vivem na memória do processo: nunca aumentar.
+    numInstances: 1
+    # Com NODE_ENV=production o npm omitiria o TypeScript e o Prisma, precisos para compilar.
+    buildCommand: npm ci --include=dev && npm run build:server && npm run db:deploy
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 24
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: TRUST_PROXY
+        value: "true"
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
+        sync: false
+      - key: CLIENT_ORIGIN
+        sync: false
